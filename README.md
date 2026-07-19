@@ -4,6 +4,44 @@ A set of ready-to-use GitHub Actions workflows and config templates for the core
 
 This started as a write-up of what I've actually tested and used across my own projects ([full post here](https://blog.545plea.xyz/you-need-a-devsecops-pipeline)). This repo turns that into copy-pasteable templates.
 
+## Installing this into a project
+
+If you're copying this skill into another project's repo (e.g. `.claude/skills/devsecops-pipeline-scaffold`), don't just `git clone` it in place — that leaves a nested `.git` folder inside your project, which Git will treat as an embedded repo rather than plain files (you'll see a warning like `adding embedded git repository` when you try to commit).
+
+Instead, strip the `.git` folder as part of getting the files in:
+
+```bash
+# macOS / Linux
+git clone https://github.com/shubomifashakin/devsecops-pipeline-scaffold .claude/skills/devsecops-pipeline-scaffold
+rm -rf .claude/skills/devsecops-pipeline-scaffold/.git
+```
+
+```powershell
+# Windows (PowerShell)
+git clone https://github.com/shubomifashakin/devsecops-pipeline-scaffold .claude/skills/devsecops-pipeline-scaffold
+Remove-Item -Recurse -Force .claude/skills/devsecops-pipeline-scaffold/.git
+```
+
+Or, if you already hit the warning and committed anyway:
+
+```bash
+# macOS / Linux
+rm -rf .claude/skills/devsecops-pipeline-scaffold/.git
+git add -A
+```
+
+```powershell
+# Windows (PowerShell)
+Remove-Item -Recurse -Force .claude/skills/devsecops-pipeline-scaffold/.git
+git add -A
+```
+
+If you actually want the skill to stay linked to this repo (so you can pull updates later), use a submodule instead:
+
+```bash
+git submodule add https://github.com/shubomifashakin/devsecops-pipeline-scaffold .claude/skills/devsecops-pipeline-scaffold
+```
+
 ## What's included
 
 | Concept | Tool | File |
