@@ -16,6 +16,7 @@ Look at what's actually in the repo before assuming anything:
 - **AWS CDK present?**: check for `cdk.json` or `aws-cdk-lib` in dependencies — this determines whether to recommend CDK Nag over Checkov for config scanning.
 - **Other IaC present?**: check for `.tf` files (Terraform) or CloudFormation templates — Checkov applies here regardless of stack.
 - **Existing CI**: check `.github/workflows/` for what's already there — don't duplicate existing scanning, and match the existing workflow style (branch names, trigger patterns) if a workflow already exists.
+- **Pre-commit hooks**: check for `.pre-commit-config.yaml` and whether it already contains a gitleaks hook — this determines whether to create the file, append to it, or skip.
 
 If the project isn't uploaded/available to inspect, ask the user directly: language, whether it's containerized, and whether it uses AWS CDK or other IaC.
 
@@ -44,6 +45,11 @@ Copy the relevant templates from `assets/workflows/` and `assets/configs/` into 
 - `assets/workflows/sast-semgrep.yml` → Semgrep, plus `assets/configs/.semgrep.yml`
 - `assets/workflows/config-scanning-checkov.yml` → Checkov — only if Terraform/CloudFormation present
 - For CDK projects, use `references/cdk-nag-setup.md` instead — this is code added to the CDK app, not a separate workflow
+- **Pre-commit hook (always include with secret scanning)**:
+  - If `.pre-commit-config.yaml` doesn't exist → create it from `assets/configs/.pre-commit-config.yaml`
+  - If it exists but has no gitleaks hook → append the gitleaks repo block from that template to the existing file
+  - If a gitleaks hook is already present → skip, don't duplicate
+  - Always tell the user to run `pip install pre-commit` followed by `pre-commit install` — `pip` works on Windows, macOS, and Linux, so use that over `brew` or any platform-specific package manager. Give the commands as two separate lines, never chained with `&&`: Windows PowerShell 5.1 (the Windows default) does not support `&&` and errors on it. If a single-line PowerShell form is needed, it's `pip install pre-commit; if ($?) { pre-commit install }`.
 
 All workflow templates follow the same two-stage scan-then-enforce pattern (see `references/gate-model.md` for why) and assume:
 - A `dev` branch as the PR target — **adjust this to match the project's actual branch naming** if different.

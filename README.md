@@ -8,7 +8,7 @@ This started as a write-up of what I've actually tested and used across my own p
 
 | Concept | Tool | File |
 |---|---|---|
-| Secret scanning | Gitleaks | `assets/workflows/secret-scanning.yml` + `assets/configs/.gitleaks.toml` |
+| Secret scanning | Gitleaks | `assets/workflows/secret-scanning.yml` + `assets/configs/.gitleaks.toml` + `assets/configs/.pre-commit-config.yaml` |
 | Dependency scanning | Trivy (filesystem mode) | `assets/workflows/dependency-scanning.yml` + `assets/configs/.trivyignore` |
 | Image scanning | Trivy (image mode) | `assets/workflows/image-scanning.yml` |
 | SAST | Semgrep | `assets/workflows/sast-semgrep.yml` + `assets/configs/.semgrep.yml` |
@@ -26,6 +26,13 @@ You don't need any AI tooling to use this. Copy the relevant `.yml` files into `
 - Severity thresholds if you want stricter/looser gating
 - Path filters on the config-scanning workflow so it doesn't fire on every PR if IaC is a small part of your repo
 - The image-scanning workflow — replace `your-image` with your actual image name, set `DOCKERHUB_USERNAME` as a repo variable and `DOCKERHUB_TOKEN` as a secret, then uncomment the push step once you're ready to push after a clean scan
+
+- The pre-commit hook — copy `.pre-commit-config.yaml` to your repo root (or merge the gitleaks block into your existing one), then install and activate it:
+  ```bash
+  pip install pre-commit   # Windows / macOS / Linux
+  pre-commit install
+  ```
+  CI catches secrets after they're pushed; the pre-commit hook catches them before they ever leave your machine.
 
 These are starting points, not drop-in finals. Review each file before committing it — branch names, secrets, severity thresholds, and paths will almost certainly need adjusting for your project.
 
